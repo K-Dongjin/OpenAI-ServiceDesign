@@ -96,6 +96,20 @@ try {
   const payroll = await request(baseUrl, `/api/v1/jobs/${job.id}/payroll?month=2026-05&actualPaid=50000`);
   assert(payroll.expectedPay === 55000, "payroll should calculate expected pay");
 
+  const payrollPreview = await request(baseUrl, "/api/v1/payroll/preview", {
+    method: "POST",
+    body: JSON.stringify({
+      job: {
+        hourlyWage: updatedJob.hourlyWage,
+        weeklyIncluded: updatedJob.weeklyIncluded,
+      },
+      logs: [updatedLog],
+      month: "2026-05",
+      actualPaid: 50000,
+    }),
+  });
+  assert(payrollPreview.expectedPay === 55000, "payroll preview should calculate expected pay");
+
   const checks = await request(baseUrl, `/api/v1/jobs/${job.id}/checks`);
   assert(checks.checks.length > 0, "checks should not be empty");
 

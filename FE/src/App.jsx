@@ -11,13 +11,15 @@ import {
   createWorkLog,
   deleteJob,
   deleteWorkLog,
+  getPayroll,
   getHealth,
   listJobs,
   listWorkLogs,
+  previewPayroll,
   updateJob as updateJobRequest,
 } from "./api/client.js";
 import { createDefaultState, loadState, saveState, STORAGE_KEY } from "./utils/storage.js";
-import { getSetupChecks } from "./utils/payroll.js";
+import { calculatePayroll as calculatePayrollLocally, getSetupChecks } from "./utils/payroll.js";
 
 const views = {
   dashboard: "홈",
@@ -63,6 +65,24 @@ function toWorkLogPayload(log) {
   };
 }
 
+function buildFallbackPayroll(job, logs, payroll) {
+  const result = calculatePayrollLocally(logs, job, payroll.month);
+  const expectedPay = Math.round(result.expectedPay);
+  const paid = payroll.actualPaid === "" ? null : Number(payroll.actualPaid);
+
+  return {
+    jobId: job.id || "preview",
+    month: payroll.month,
+    totalHours: result.totalHours,
+    basePay: Math.round(result.basePay),
+    weeklyAllowance: Math.round(result.weeklyAllowance),
+    expectedPay,
+    actualPaid: Number.isFinite(paid) ? paid : null,
+    difference: Number.isFinite(paid) ? Math.round(paid - expectedPay) : null,
+    notes: [],
+  };
+}
+
 export default function App() {
   const [state, setState] = useState(loadState);
   const [health, setHealth] = useState({
@@ -77,6 +97,11 @@ export default function App() {
   const [logSync, setLogSync] = useState({
     status: "idle",
     message: "근무 기록은 브라우저에 임시 저장됩니다.",
+  });
+  const [payrollResult, setPayrollResult] = useState(null);
+  const [payrollSync, setPayrollSync] = useState({
+    status: "idle",
+    message: "급여 계산은 입력값 기준으로 임시 계산됩니다.",
   });
 
   useEffect(() => {
@@ -171,7 +196,63 @@ export default function App() {
     };
   }, [state.job.id]);
 
+  useEffect(() => {
+    const fallback = buildFallbackPayroll(state.job, state.logs, state.payroll);
+    setPayrollResult(fallback);
+
+    if (!state.payroll.month) {
+      setPayrollSync({ status: "idle", message: "계산할 월을 선택하세요." });
+      return;
+    }
+
+    const controller = new AbortController();
+    const actualPaid = state.payroll.actualPaid;
+    const hasLocalLogs = state.logs.some((log) => String(log.id).startsWith("local_log"));
+    const shouldUseSavedPayroll = state.job.id && !hasLocalLogs;
+
+    setPayrollSync({
+      status: "loading",
+      message: shouldUseSavedPayroll
+        ? "BE에서 급여를 계산하는 중입니다."
+        : "BE preview로 급여를 계산하는 중입니다.",
+    });
+
+    const request = shouldUseSavedPayroll
+      ? getPayroll(state.job.id, { month: state.payroll.month, actualPaid, signal: controller.signal })
+      : previewPayroll(
+          {
+            job: state.job,
+            logs: state.logs,
+            month: state.payroll.month,
+            actualPaid,
+          },
+          { signal: controller.signal },
+        );
+
+    request
+      .then((result) => {
+        setPayrollResult(result);
+        setPayrollSync({ status: "saved", message: "BE 계산 결과를 반영했습니다." });
+      })
+      .catch((error) => {
+        if (error.name === "AbortError") return;
+        setPayrollResult(fallback);
+        setPayrollSync({
+          status: error.status === 400 ? "error" : "offline",
+          message: error.status === 400 ? error.message : "BE 계산 실패. FE 임시 계산 결과를 사용합니다.",
+        });
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [state.job, state.logs, state.payroll]);
+
   const setupChecks = useMemo(() => getSetupChecks(state.job), [state.job]);
+  const displayedPayroll = useMemo(
+    () => payrollResult || buildFallbackPayroll(state.job, state.logs, state.payroll),
+    [payrollResult, state.job, state.logs, state.payroll],
+  );
 
   const updateJob = async (job) => {
     const localJob = { ...state.job, ...job };
@@ -286,23 +367,28 @@ export default function App() {
     if (!jobId) {
       setJobSync({ status: "idle", message: "브라우저 입력값을 초기화했습니다." });
       setLogSync({ status: "idle", message: "브라우저 근무 기록을 초기화했습니다." });
+      setPayrollSync({ status: "idle", message: "급여 계산을 초기화했습니다." });
       return;
     }
 
     setJobSync({ status: "saving", message: "BE 근무 조건을 초기화하는 중입니다." });
     setLogSync({ status: "saving", message: "BE 근무 기록을 초기화하는 중입니다." });
+    setPayrollSync({ status: "saving", message: "급여 계산을 초기화하는 중입니다." });
     try {
       await deleteJob(jobId);
       setJobSync({ status: "idle", message: "BE 근무 조건을 초기화했습니다." });
       setLogSync({ status: "idle", message: "BE 근무 기록을 초기화했습니다." });
+      setPayrollSync({ status: "idle", message: "급여 계산을 초기화했습니다." });
     } catch (error) {
       if (error.status === 404) {
         setJobSync({ status: "idle", message: "브라우저 입력값을 초기화했습니다." });
         setLogSync({ status: "idle", message: "브라우저 근무 기록을 초기화했습니다." });
+        setPayrollSync({ status: "idle", message: "급여 계산을 초기화했습니다." });
         return;
       }
       setJobSync({ status: "offline", message: "BE 초기화 실패. 브라우저 입력값만 초기화했습니다." });
       setLogSync({ status: "offline", message: "BE 초기화 실패. 브라우저 근무 기록만 초기화했습니다." });
+      setPayrollSync({ status: "offline", message: "BE 초기화 실패. FE 임시 계산으로 유지합니다." });
     }
   };
 
@@ -322,7 +408,13 @@ export default function App() {
           <WorkLogs job={state.job} logSync={logSync} logs={state.logs} onAddLog={addLog} onDeleteLog={deleteLog} />
         )}
         {state.currentView === "payroll" && (
-          <Payroll job={state.job} logs={state.logs} payroll={state.payroll} onChange={updatePayroll} />
+          <Payroll
+            job={state.job}
+            payroll={state.payroll}
+            payrollResult={displayedPayroll}
+            payrollSync={payrollSync}
+            onChange={updatePayroll}
+          />
         )}
         {state.currentView === "chat" && (
           <Chat
