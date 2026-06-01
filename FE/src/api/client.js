@@ -88,3 +88,19 @@ export async function deleteWorkLog(logId, { signal } = {}) {
     signal,
   });
 }
+
+export async function getPayroll(jobId, { month, actualPaid, signal } = {}) {
+  const params = new URLSearchParams({ month });
+  if (actualPaid !== undefined && actualPaid !== "") {
+    params.set("actualPaid", actualPaid);
+  }
+  return requestJson(`${jobPath(jobId)}/payroll?${params.toString()}`, { signal });
+}
+
+export async function previewPayroll(payload, { signal } = {}) {
+  return requestJson("/api/v1/payroll/preview", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+  });
+}

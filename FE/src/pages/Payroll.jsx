@@ -1,9 +1,8 @@
-import { calculatePayroll, formatHours, formatWon } from "../utils/payroll.js";
+import { formatHours, formatWon } from "../utils/payroll.js";
 
-export default function Payroll({ job, logs, payroll, onChange }) {
-  const result = calculatePayroll(logs, job, payroll.month);
-  const actualPaid = Number(payroll.actualPaid) || 0;
-  const diff = actualPaid ? actualPaid - result.expectedPay : null;
+export default function Payroll({ job, payroll, payrollResult, payrollSync, onChange }) {
+  const result = payrollResult;
+  const diff = result?.difference ?? null;
 
   return (
     <section className="view active" aria-label="급여 확인">
@@ -29,22 +28,27 @@ export default function Payroll({ job, logs, payroll, onChange }) {
             />
           </label>
         </div>
+        {payrollSync?.message && (
+          <p className={`sync-note ${payrollSync.status}`} role={payrollSync.status === "error" ? "alert" : "status"}>
+            {payrollSync.message}
+          </p>
+        )}
         <dl className="payroll-result">
           <div>
             <dt>기록 근무시간</dt>
-            <dd>{formatHours(result.totalHours)}</dd>
+            <dd>{formatHours(result?.totalHours || 0)}</dd>
           </div>
           <div>
             <dt>기본급 추정</dt>
-            <dd>{formatWon(result.basePay)}</dd>
+            <dd>{formatWon(result?.basePay || 0)}</dd>
           </div>
           <div>
             <dt>주휴수당 추정</dt>
-            <dd>{job.weeklyIncluded ? "포함 표시" : formatWon(result.weeklyAllowance)}</dd>
+            <dd>{job.weeklyIncluded ? "포함 표시" : formatWon(result?.weeklyAllowance || 0)}</dd>
           </div>
           <div className="total-row">
             <dt>예상 합계</dt>
-            <dd>{formatWon(result.expectedPay)}</dd>
+            <dd>{formatWon(result?.expectedPay || 0)}</dd>
           </div>
           <div>
             <dt>입금액 차이</dt>
