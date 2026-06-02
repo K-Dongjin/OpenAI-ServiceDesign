@@ -88,3 +88,25 @@ npm run smoke
 
 - [docs/API.md](/C:/Users/kdj41/OneDrive/Tài liệu/FinalProject/docs/API.md)
 - [README.md](/C:/Users/kdj41/OneDrive/Tài liệu/FinalProject/README.md)
+
+## Gemini provider
+
+Backend chat can also run with a Gemini-backed provider.
+
+Create `BE/.env` from `BE/.env.example`, then replace `GEMINI_API_KEY` with your key.
+
+```dotenv
+CHAT_PROVIDER=gemini
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MAX_OUTPUT_TOKENS=500
+GEMINI_TEMPERATURE=0.3
+```
+
+Then start the backend:
+
+```powershell
+npm run dev
+```
+
+If the Gemini API key is missing or the request fails, the route falls back to the existing rule-based chat response.

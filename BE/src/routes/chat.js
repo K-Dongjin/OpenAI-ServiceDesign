@@ -2,6 +2,7 @@ import { Router } from "express";
 import { HttpError } from "../middlewares/errorHandler.js";
 import { addMessages, createId, getJob, listMessages, listWorkLogs } from "../repositories/memoryStore.js";
 import { buildChatResponse, createChatMessages } from "../services/chatService.js";
+import { buildGeminiChatResponse, getGeminiChatConfig, isGeminiChatReady } from "../services/geminiChatService.js";
 import { cleanupRelayFiles, enqueueRelayRequest, getRelayConfig, waitForRelayResponse } from "../services/relayChatService.js";
 
 const router = Router();
@@ -35,7 +36,28 @@ router.post("/messages", async (req, res) => {
   let assistant = null;
   let officialLinks = buildDefaultLinks();
 
-  if (chatProvider === "relay") {
+  if (chatProvider === "gemini" && isGeminiChatReady()) {
+    try {
+      const geminiResponse = await buildGeminiChatResponse({
+        message,
+        month,
+        job,
+        logs,
+      });
+
+      if (geminiResponse?.text) {
+        assistant = {
+          text: geminiResponse.text,
+          recommendedActions: geminiResponse.recommendedActions,
+        };
+        if (geminiResponse.officialLinks.length) {
+          officialLinks = geminiResponse.officialLinks;
+        }
+      }
+    } catch {
+      assistant = null;
+    }
+  } else if (chatProvider === "relay") {
     const relayRequestId = createId("relay");
     await enqueueRelayRequest({
       requestId: relayRequestId,
@@ -94,6 +116,7 @@ router.get("/messages", (req, res) => {
 router.get("/provider", (_req, res) => {
   res.json({
     provider: chatProvider,
+    ...(chatProvider === "gemini" ? getGeminiChatConfig() : {}),
     ...(chatProvider === "relay" ? getRelayConfig() : {}),
   });
 });
