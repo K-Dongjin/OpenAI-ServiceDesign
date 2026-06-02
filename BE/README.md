@@ -17,12 +17,41 @@ npm run dev
 
 - 기본 DB 파일: `BE/data/app.sqlite`
 - 환경변수 `BE_DB_PATH`로 DB 파일 경로 변경 가능
+- `CHAT_PROVIDER=relay`로 로컬 relay 모드 사용 가능
+- relay 기본 폴더: `BE/runtime/codex-relay`
 
 예시:
 
 ```powershell
 $env:BE_DB_PATH="C:\temp\openai-service-design.sqlite"
 npm run dev
+```
+
+relay 예시:
+
+```powershell
+$env:CHAT_PROVIDER="relay"
+npm run dev
+```
+
+relay 모드에서는:
+
+- 질문이 `BE/runtime/codex-relay/requests/*.json`에 저장됩니다.
+- 응답은 같은 `requestId` 파일명으로 `responses/*.json`에 넣으면 됩니다.
+
+응답 파일 예시:
+
+```json
+{
+  "text": "근로계약서는 근무 시작 전에 작성하는 편이 안전합니다.",
+  "recommendedActions": ["근로계약서 작성 요청", "시급과 주휴수당 포함 여부 확인"],
+  "officialLinks": [
+    {
+      "label": "고용노동부 고객상담센터",
+      "url": "https://1350.moel.go.kr/"
+    }
+  ]
+}
 ```
 
 ## 검증
