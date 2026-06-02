@@ -528,6 +528,36 @@ td {
   cursor: wait;
 }
 
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.small-button {
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+.inline-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.local-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #eef4ef;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .payroll-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

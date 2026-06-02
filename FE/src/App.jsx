@@ -20,6 +20,7 @@ import {
   listMinimumWages,
   listWorkLogs,
   previewPayroll,
+  updateWorkLog,
   updateJob as updateJobRequest,
 } from "./api/client.js";
 import { buildBotReply } from "./utils/chat.js";
@@ -447,6 +448,42 @@ export default function App() {
     }
   };
 
+  const updateLogItem = async (id, log) => {
+    const payload = toWorkLogPayload(log);
+
+    if (String(id).startsWith("local_log")) {
+      setState((current) => ({
+        ...current,
+        logs: current.logs.map((item) => (item.id === id ? { ...item, ...payload } : item)),
+      }));
+      setLogSync({ status: "idle", message: "브라우저 임시 기록을 수정했습니다." });
+      return true;
+    }
+
+    setLogSync({ status: "saving", message: "BE 근무 기록을 수정하는 중입니다." });
+
+    try {
+      const savedLog = await updateWorkLog(id, payload);
+      setState((current) => ({
+        ...current,
+        logs: current.logs.map((item) => (item.id === id ? savedLog : item)),
+      }));
+      setLogSync({ status: "saved", message: "BE 근무 기록을 수정했습니다." });
+      return true;
+    } catch (error) {
+      if (error.status === 400) {
+        setLogSync({ status: "error", message: error.message });
+        return false;
+      }
+      if (error.status === 404) {
+        setLogSync({ status: "error", message: "수정할 근무 기록을 찾을 수 없습니다." });
+        return false;
+      }
+      setLogSync({ status: "offline", message: "BE 수정 실패. 기존 근무 기록을 유지합니다." });
+      return false;
+    }
+  };
+
   const updatePayroll = (payroll) => {
     setState((current) => ({ ...current, payroll: { ...current.payroll, ...payroll } }));
   };
@@ -555,6 +592,7 @@ export default function App() {
             logs={state.logs}
             onAddLog={addLog}
             onDeleteLog={deleteLogItem}
+            onUpdateLog={updateLogItem}
           />
         )}
         {state.currentView === "payroll" && (
