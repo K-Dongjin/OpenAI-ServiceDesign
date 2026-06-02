@@ -1,4 +1,11 @@
-import app from "../src/app.js";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const tempDir = mkdtempSync(path.join(os.tmpdir(), "openai-service-design-be-"));
+process.env.BE_DB_PATH = path.join(tempDir, "smoke.sqlite");
+const { default: app } = await import("../src/app.js");
+const { closeStore } = await import("../src/repositories/memoryStore.js");
 
 function listen() {
   return new Promise((resolve) => {
@@ -135,4 +142,6 @@ try {
   console.log("BE smoke test passed");
 } finally {
   server.close();
+  closeStore();
+  rmSync(tempDir, { recursive: true, force: true });
 }
