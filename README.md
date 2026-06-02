@@ -112,3 +112,12 @@ npm run smoke
 - OpenAI API 실제 연동
 - GitHub Actions CI
 - FE/BE 배포
+
+## 선택적 데모 모드
+
+백엔드는 `CHAT_PROVIDER=relay` 설정으로 로컬 relay 모드를 사용할 수 있습니다.
+
+- 질문 파일 생성: `BE/runtime/codex-relay/requests/*.json`
+- 응답 파일 입력: `BE/runtime/codex-relay/responses/*.json`
+
+이 모드는 정식 API 연동이 아니라 데모용 수동/반자동 중계 방식입니다.
