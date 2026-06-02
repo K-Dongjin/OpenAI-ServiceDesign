@@ -124,3 +124,12 @@ export async function createChatMessage(payload, { signal } = {}) {
     signal,
   });
 }
+
+export async function listMinimumWages({ year, signal } = {}) {
+  const query = year ? `?year=${encodeURIComponent(year)}` : "";
+  return requestJson(`/api/v1/references/minimum-wages${query}`, { signal });
+}
+
+export async function listConsultationLinks({ signal } = {}) {
+  return requestJson("/api/v1/references/consultation-links", { signal });
+}

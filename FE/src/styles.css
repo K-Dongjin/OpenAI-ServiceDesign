@@ -548,6 +548,55 @@ td {
   margin-top: 14px;
 }
 
+.reference-panel {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfb;
+}
+
+.reference-panel strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.reference-panel p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.reference-panel a {
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.reference-panel a:hover {
+  text-decoration: underline;
+}
+
+.reference-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+
+.reference-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.reference-list span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .prompt-row {
   display: flex;
   flex-wrap: wrap;

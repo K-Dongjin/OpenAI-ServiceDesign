@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import CheckList from "../components/CheckList.jsx";
 import { MINIMUM_WAGE_2026 } from "../utils/payroll.js";
 
-export default function JobSetup({ job, checks, jobSync, onSave }) {
+export default function JobSetup({ job, checks, jobSync, minimumWageInfo, onSave }) {
   const [draft, setDraft] = useState(job);
   const isSaving = jobSync?.status === "saving";
 
@@ -107,7 +107,7 @@ export default function JobSetup({ job, checks, jobSync, onSave }) {
             />
           </label>
           <label>
-            근로계약서
+            근로계약서 상태
             <select
               onChange={(event) => updateField("contractStatus", event.target.value)}
               value={draft.contractStatus}
@@ -126,6 +126,19 @@ export default function JobSetup({ job, checks, jobSync, onSave }) {
           />
           시급에 주휴수당 포함이라고 안내받음
         </label>
+        {minimumWageInfo && (
+          <section className="reference-panel" aria-label="최저임금 참고">
+            <strong>{minimumWageInfo.year}년 최저임금</strong>
+            <p>
+              시간당 <b>{Number(minimumWageInfo.hourlyWage).toLocaleString("ko-KR")}원</b>
+            </p>
+            {minimumWageInfo.sourceUrl && (
+              <a href={minimumWageInfo.sourceUrl} rel="noreferrer" target="_blank">
+                공식 공고 확인
+              </a>
+            )}
+          </section>
+        )}
         {jobSync?.message && (
           <p className={`sync-note ${jobSync.status}`} role={jobSync.status === "error" ? "alert" : "status"}>
             {jobSync.message}
@@ -133,7 +146,7 @@ export default function JobSetup({ job, checks, jobSync, onSave }) {
         )}
         <div className="form-actions">
           <button className="primary-button" disabled={isSaving} type="submit">
-            {isSaving ? "저장 중" : "저장"}
+            {isSaving ? "저장 중..." : "저장"}
           </button>
         </div>
       </form>
