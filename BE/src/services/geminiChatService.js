@@ -1,3 +1,5 @@
+import { getLaborLawConfig, getLaborLawContext } from "./laborLawService.js";
+
 const GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
 function getEnv(name, fallback = "") {
@@ -43,12 +45,17 @@ function summarizeLogs(logs) {
   return [`Total logs: ${logs.length}`, ...preview].join("\n");
 }
 
-function buildPrompt({ message, month, job, logs }) {
+function buildPrompt({ message, month, job, logs, laborLawContext }) {
   return [
     "You are an assistant for part-time workers in Korea.",
     "Focus on labor issues such as employment contracts, wages, weekly allowance, breaks, and resignation.",
+    "Use the provided Labor Standards Act excerpts as the primary legal reference when they are relevant.",
+    "If the provided excerpts directly answer the question, base the answer on them first.",
+    "If the provided excerpts are missing or not sufficient, you may supplement the answer with your general knowledge instead of refusing.",
     "Do not claim to be a lawyer and avoid overconfident legal conclusions.",
     "If the answer is uncertain, say what additional facts are needed and suggest official consultation channels.",
+    "When relying on the Labor Standards Act excerpts, mention the article number naturally in the answer.",
+    "If you had to supplement beyond the provided excerpts, say that the specific basis was not clearly found in the provided PDF excerpts.",
     "Return only JSON with keys: text, recommendedActions, officialLinks.",
     "recommendedActions must be an array of short strings.",
     "officialLinks must be an array of objects with label and url.",
@@ -60,6 +67,14 @@ function buildPrompt({ message, month, job, logs }) {
     "",
     "[Work log summary]",
     summarizeLogs(logs),
+    "",
+    `[Labor Standards Act match count] ${laborLawContext.matchedCount || 0}`,
+    `[Labor Standards Act top match score] ${laborLawContext.maxScore || 0}`,
+    "",
+    "[Labor Standards Act excerpts]",
+    laborLawContext.excerpts.length
+      ? laborLawContext.excerpts.join("\n\n---\n\n")
+      : "No matching Labor Standards Act excerpt was found for this question.",
     "",
     "[User question]",
     message,
@@ -95,6 +110,7 @@ export function getGeminiChatConfig() {
     provider: "gemini",
     model: getEnv("GEMINI_MODEL", "gemini-2.5-flash"),
     hasApiKey: Boolean(getEnv("GEMINI_API_KEY")),
+    ...getLaborLawConfig(),
     maxOutputTokens: toNumber(getEnv("GEMINI_MAX_OUTPUT_TOKENS"), 500),
     temperature: toNumber(getEnv("GEMINI_TEMPERATURE"), 0.3),
   };
@@ -114,6 +130,13 @@ export async function buildGeminiChatResponse({ message, month, job, logs }) {
     return null;
   }
 
+  const laborLawContext = await getLaborLawContext([
+    message,
+    month,
+    summarizeJob(job),
+    summarizeLogs(logs),
+  ]);
+
   const response = await fetch(
     `${GEMINI_API_BASE_URL}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
@@ -125,7 +148,7 @@ export async function buildGeminiChatResponse({ message, month, job, logs }) {
         contents: [
           {
             role: "user",
-            parts: [{ text: buildPrompt({ message, month, job, logs }) }],
+            parts: [{ text: buildPrompt({ message, month, job, logs, laborLawContext }) }],
           },
         ],
         generationConfig: {

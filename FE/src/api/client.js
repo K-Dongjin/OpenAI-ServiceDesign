@@ -125,6 +125,19 @@ export async function createChatMessage(payload, { signal } = {}) {
   });
 }
 
+export async function deleteChatMessages({ jobId, signal } = {}) {
+  const params = new URLSearchParams();
+  if (jobId !== undefined) {
+    params.set("jobId", jobId === null ? "null" : String(jobId));
+  }
+  const query = params.toString();
+
+  return requestJson(`/api/v1/chat/messages${query ? `?${query}` : ""}`, {
+    method: "DELETE",
+    signal,
+  });
+}
+
 export async function listMinimumWages({ year, signal } = {}) {
   const query = year ? `?year=${encodeURIComponent(year)}` : "";
   return requestJson(`/api/v1/references/minimum-wages${query}`, { signal });
