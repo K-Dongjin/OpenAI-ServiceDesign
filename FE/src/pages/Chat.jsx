@@ -15,7 +15,7 @@ const prompts = [
   },
 ];
 
-export default function Chat({ messages, chatSync, onSubmitMessage }) {
+export default function Chat({ messages, chatSync, consultationLinks, onSubmitMessage }) {
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
 
@@ -58,7 +58,22 @@ export default function Chat({ messages, chatSync, onSubmitMessage }) {
             </div>
           ))}
         </div>
-        <p className={`sync-text ${chatSync.status}`}>{chatSync.message}</p>
+        <p className={`sync-note ${chatSync.status}`}>{chatSync.message}</p>
+        {consultationLinks?.length ? (
+          <section className="reference-panel" aria-label="공식 상담 링크">
+            <strong>공식 상담 채널</strong>
+            <ul className="reference-list">
+              {consultationLinks.map((item) => (
+                <li key={item.url}>
+                  <a href={item.url} rel="noreferrer" target="_blank">
+                    {item.label}
+                  </a>
+                  {item.phone ? <span>{item.phone}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <form className="chat-form" onSubmit={handleSubmit}>
           <input
             autoComplete="off"

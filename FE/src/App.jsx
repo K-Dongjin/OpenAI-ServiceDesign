@@ -15,7 +15,9 @@ import {
   getHealth,
   getPayroll,
   listChatMessages,
+  listConsultationLinks,
   listJobs,
+  listMinimumWages,
   listWorkLogs,
   previewPayroll,
   updateJob as updateJobRequest,
@@ -125,6 +127,10 @@ export default function App() {
     status: "idle",
     message: "상담 메시지는 브라우저 임시 저장 상태입니다.",
   });
+  const [referenceData, setReferenceData] = useState({
+    minimumWageInfo: null,
+    consultationLinks: [],
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -158,6 +164,28 @@ export default function App() {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    Promise.all([
+      listMinimumWages({ signal: controller.signal }),
+      listConsultationLinks({ signal: controller.signal }),
+    ])
+      .then(([minimumWages, consultationLinks]) => {
+        setReferenceData({
+          minimumWageInfo: minimumWages.items?.[0] || null,
+          consultationLinks: consultationLinks.items || [],
+        });
+      })
+      .catch((error) => {
+        if (error.name === "AbortError") return;
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -512,7 +540,13 @@ export default function App() {
           <Dashboard job={state.job} logs={state.logs} setupChecks={setupChecks} />
         )}
         {state.currentView === "setup" && (
-          <JobSetup job={state.job} checks={setupChecks} jobSync={jobSync} onSave={updateJob} />
+          <JobSetup
+            job={state.job}
+            checks={setupChecks}
+            jobSync={jobSync}
+            minimumWageInfo={referenceData.minimumWageInfo}
+            onSave={updateJob}
+          />
         )}
         {state.currentView === "logs" && (
           <WorkLogs
@@ -533,7 +567,12 @@ export default function App() {
           />
         )}
         {state.currentView === "chat" && (
-          <Chat messages={state.messages} chatSync={chatSync} onSubmitMessage={submitChatMessage} />
+          <Chat
+            messages={state.messages}
+            chatSync={chatSync}
+            consultationLinks={referenceData.consultationLinks}
+            onSubmitMessage={submitChatMessage}
+          />
         )}
       </main>
     </div>
