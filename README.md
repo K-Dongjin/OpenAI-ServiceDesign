@@ -121,3 +121,19 @@ npm run smoke
 - 응답 파일 입력: `BE/runtime/codex-relay/responses/*.json`
 
 이 모드는 정식 API 연동이 아니라 데모용 수동/반자동 중계 방식입니다.
+
+## Gemini chat provider
+
+Backend chat can also run with a Gemini-backed provider.
+
+Create `BE/.env` from `BE/.env.example`, then replace `GEMINI_API_KEY` with your key.
+
+```dotenv
+CHAT_PROVIDER=gemini
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MAX_OUTPUT_TOKENS=500
+GEMINI_TEMPERATURE=0.3
+```
+
+If the Gemini API key is missing or the request fails, chat falls back to the existing rule-based response path.
