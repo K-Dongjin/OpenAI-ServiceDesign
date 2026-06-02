@@ -104,3 +104,23 @@ export async function previewPayroll(payload, { signal } = {}) {
     signal,
   });
 }
+
+export async function listChatMessages({ jobId, limit, signal } = {}) {
+  const params = new URLSearchParams();
+  if (jobId) {
+    params.set("jobId", jobId);
+  }
+  if (limit) {
+    params.set("limit", String(limit));
+  }
+  const query = params.toString();
+  return requestJson(`/api/v1/chat/messages${query ? `?${query}` : ""}`, { signal });
+}
+
+export async function createChatMessage(payload, { signal } = {}) {
+  return requestJson("/api/v1/chat/messages", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
