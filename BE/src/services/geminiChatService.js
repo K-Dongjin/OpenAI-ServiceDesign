@@ -132,6 +132,9 @@ export async function buildGeminiChatResponse({ message, month, job, logs }) {
           temperature,
           maxOutputTokens,
           responseMimeType: "application/json",
+          thinkingConfig: {
+            thinkingBudget: 0,
+          },
         },
       }),
     },
