@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { buildBotReply } from "../utils/chat.js";
 
 const prompts = [
   {
     label: "계약서 질문",
-    text: "알바를 시작하는데 계약서는 다음 주에 쓰자고 하는데 괜찮아?",
+    text: "알바를 시작하는데 근로계약서는 다음 주에 적자고 하는데 괜찮을까?",
   },
   {
     label: "급여 질문",
@@ -16,18 +15,22 @@ const prompts = [
   },
 ];
 
-export default function Chat({ job, logs, payroll, messages, onAddMessages }) {
+export default function Chat({ messages, chatSync, onSubmitMessage }) {
   const [input, setInput] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const text = input.trim();
-    if (!text) return;
-    onAddMessages([
-      { role: "user", text },
-      { role: "bot", text: buildBotReply(text, { job, logs, payroll }) },
-    ]);
-    setInput("");
+    if (!text || isSending) return;
+
+    setIsSending(true);
+    const success = await onSubmitMessage(text);
+    setIsSending(false);
+
+    if (success) {
+      setInput("");
+    }
   };
 
   return (
@@ -35,7 +38,7 @@ export default function Chat({ job, logs, payroll, messages, onAddMessages }) {
       <section className="chat-panel">
         <div className="section-heading">
           <p className="eyebrow">상담 초안</p>
-          <h2>상황별 AI 챗봇</h2>
+          <h2>상황별 AI 상담</h2>
         </div>
         <div className="prompt-row" aria-label="예시 질문">
           {prompts.map((prompt) => (
@@ -46,12 +49,16 @@ export default function Chat({ job, logs, payroll, messages, onAddMessages }) {
         </div>
         <div className="chat-stream" aria-live="polite">
           {messages.map((message, index) => (
-            <div className={`message ${message.role === "user" ? "user" : "bot"}`} key={`${message.role}-${index}`}>
+            <div
+              className={`message ${message.role === "user" ? "user" : "bot"}`}
+              key={message.id || `${message.role}-${index}`}
+            >
               <small>{message.role === "user" ? "나" : "알바권리 AI"}</small>
               {message.text}
             </div>
           ))}
         </div>
+        <p className={`sync-text ${chatSync.status}`}>{chatSync.message}</p>
         <form className="chat-form" onSubmit={handleSubmit}>
           <input
             autoComplete="off"
@@ -60,8 +67,8 @@ export default function Chat({ job, logs, payroll, messages, onAddMessages }) {
             type="text"
             value={input}
           />
-          <button className="primary-button" type="submit">
-            전송
+          <button className="primary-button" disabled={isSending} type="submit">
+            {isSending ? "전송 중..." : "전송"}
           </button>
         </form>
       </section>
