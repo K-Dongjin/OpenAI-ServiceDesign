@@ -10,6 +10,7 @@ import {
   createChatMessage,
   createJob,
   createWorkLog,
+  deleteChatMessages,
   deleteJob,
   deleteWorkLog,
   getHealth,
@@ -547,7 +548,7 @@ export default function App() {
     setPayrollSync({ status: "saving", message: "급여 계산을 초기화하는 중입니다." });
 
     try {
-      await deleteJob(jobId);
+      await Promise.all([deleteJob(jobId), deleteChatMessages({ jobId }), deleteChatMessages({ jobId: null })]);
       setJobSync({ status: "idle", message: "BE 근무 조건을 초기화했습니다." });
       setLogSync({ status: "idle", message: "BE 근무 기록을 초기화했습니다." });
       setPayrollSync({ status: "idle", message: "급여 계산을 초기화했습니다." });

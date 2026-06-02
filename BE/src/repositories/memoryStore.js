@@ -182,6 +182,20 @@ const listMessagesStmt = db.prepare(`
   LIMIT ?
 `);
 
+const deleteMessagesByJobStmt = db.prepare(`
+  DELETE FROM messages
+  WHERE job_id = ?
+`);
+
+const deleteMessagesWithoutJobStmt = db.prepare(`
+  DELETE FROM messages
+  WHERE job_id IS NULL
+`);
+
+const deleteAllMessagesStmt = db.prepare(`
+  DELETE FROM messages
+`);
+
 export function listJobs() {
   return listJobsStmt.all().map(toJob);
 }
@@ -335,6 +349,21 @@ export function listMessages({ jobId, limit = 50 } = {}) {
     .all(jobId || null, jobId || null, limit)
     .reverse()
     .map(toMessage);
+}
+
+export function deleteMessages({ jobId } = {}) {
+  if (jobId === undefined) {
+    const result = deleteAllMessagesStmt.run();
+    return result.changes;
+  }
+
+  if (jobId === null) {
+    const result = deleteMessagesWithoutJobStmt.run();
+    return result.changes;
+  }
+
+  const result = deleteMessagesByJobStmt.run(jobId);
+  return result.changes;
 }
 
 export function closeStore() {
