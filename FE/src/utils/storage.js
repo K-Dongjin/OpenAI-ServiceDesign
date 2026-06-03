@@ -8,12 +8,12 @@ export function createDefaultState() {
     currentView: "dashboard",
     job: {
       workplace: "",
-      hourlyWage: MINIMUM_WAGE_2026,
+      hourlyWage: "",
       minimumWage: MINIMUM_WAGE_2026,
       startDate: "",
-      payDay: 25,
-      weeklyDays: 3,
-      dailyHours: 5,
+      payDay: "",
+      weeklyDays: "",
+      dailyHours: "",
       contractStatus: "none",
       weeklyIncluded: false,
     },
@@ -22,12 +22,7 @@ export function createDefaultState() {
       month: toMonthInput(today),
       actualPaid: "",
     },
-    messages: [
-      {
-        role: "bot",
-        text: "근무 조건과 기록을 바탕으로 계약서, 급여, 퇴사 질문에 대한 답변 초안을 만들어 드립니다.",
-      },
-    ],
+    messages: [],
   };
 }
 

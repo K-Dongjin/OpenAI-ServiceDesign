@@ -311,7 +311,7 @@ export default function App() {
     setChatSync({ status: "loading", message: "BE에서 상담 기록을 불러오는 중입니다." });
 
     listChatMessages({
-      jobId: state.job.id || undefined,
+      jobId: state.job.id ?? null,
       limit: 50,
       signal: controller.signal,
     })
@@ -537,6 +537,7 @@ export default function App() {
     setChatSync({ status: "idle", message: "상담 기록을 초기화했습니다." });
 
     if (!jobId) {
+      await deleteChatMessages({ jobId: null }).catch(() => null);
       setJobSync({ status: "idle", message: "브라우저 입력값을 초기화했습니다." });
       setLogSync({ status: "idle", message: "브라우저 근무 기록을 초기화했습니다." });
       setPayrollSync({ status: "idle", message: "급여 계산을 초기화했습니다." });

@@ -107,8 +107,8 @@ export async function previewPayroll(payload, { signal } = {}) {
 
 export async function listChatMessages({ jobId, limit, signal } = {}) {
   const params = new URLSearchParams();
-  if (jobId) {
-    params.set("jobId", jobId);
+  if (jobId !== undefined) {
+    params.set("jobId", jobId === null ? "null" : String(jobId));
   }
   if (limit) {
     params.set("limit", String(limit));
