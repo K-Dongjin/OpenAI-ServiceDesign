@@ -6,7 +6,7 @@ export default function Dashboard({ job, logs, setupChecks }) {
   const monthHours = getMonthHours(logs, getThisMonth());
 
   return (
-    <section className="view active" aria-label="홈">
+    <section className="view active" aria-label="대시보드">
       <div className="dashboard-grid">
         <section className="summary-panel">
           <div className="section-heading">
@@ -41,28 +41,28 @@ export default function Dashboard({ job, logs, setupChecks }) {
       <section className="timeline-panel">
         <div className="section-heading">
           <p className="eyebrow">서비스 흐름</p>
-          <h2>시작 전부터 퇴사 전까지</h2>
+          <h2>시작부터 정산과 상담까지</h2>
         </div>
         <div className="flow-steps">
           <article>
             <span>01</span>
             <strong>근무 조건 입력</strong>
-            <p>근무지, 시급, 시작일, 계약서 상태를 저장합니다.</p>
+            <p>근무지, 시급, 시작일, 계약 상태를 입력합니다.</p>
           </article>
           <article>
             <span>02</span>
             <strong>출퇴근 기록</strong>
-            <p>날짜별 근무 시간, 휴게시간, 메모를 남깁니다.</p>
+            <p>날짜별 근무시간, 휴게시간, 메모를 기록합니다.</p>
           </article>
           <article>
             <span>03</span>
-            <strong>급여 차이 확인</strong>
-            <p>기록된 시간으로 예상 급여와 실제 입금액을 비교합니다.</p>
+            <strong>급여 계산 확인</strong>
+            <p>기록된 시간을 기준으로 예상 급여와 실제 지급액을 비교합니다.</p>
           </article>
           <article>
             <span>04</span>
-            <strong>상황별 상담</strong>
-            <p>계약, 급여, 퇴사 질문에 맞춘 답변 초안을 확인합니다.</p>
+            <strong>AI 상담</strong>
+            <p>근로조건과 기록을 바탕으로 필요한 질문을 한 화면에서 바로 상담합니다.</p>
           </article>
         </div>
       </section>

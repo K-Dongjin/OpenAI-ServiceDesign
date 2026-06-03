@@ -1,20 +1,5 @@
 import { useState } from "react";
 
-const prompts = [
-  {
-    label: "계약서 질문",
-    text: "알바를 시작하는데 근로계약서는 다음 주에 적자고 하는데 괜찮을까?",
-  },
-  {
-    label: "급여 질문",
-    text: "이번 달 월급이 예상보다 적게 들어온 것 같아.",
-  },
-  {
-    label: "퇴사 질문",
-    text: "18개월 일했는데 퇴직금을 받을 수 있을까?",
-  },
-];
-
 export default function Chat({ messages, chatSync, consultationLinks, onSubmitMessage }) {
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -37,30 +22,28 @@ export default function Chat({ messages, chatSync, consultationLinks, onSubmitMe
     <section className="view active" aria-label="AI 상담">
       <section className="chat-panel">
         <div className="section-heading">
-          <p className="eyebrow">상담 초안</p>
-          <h2>상황별 AI 상담</h2>
+          <p className="eyebrow">AI 상담</p>
+          <h2>통합 상담</h2>
         </div>
-        <div className="prompt-row" aria-label="예시 질문">
-          {prompts.map((prompt) => (
-            <button key={prompt.label} onClick={() => setInput(prompt.text)} type="button">
-              {prompt.label}
-            </button>
-          ))}
-        </div>
+        <p className="chat-description">
+          근로조건, 급여, 근무기록, 퇴사, 주휴수당처럼 지금 궁금한 내용을 바로 질문하세요.
+        </p>
         <div className="chat-stream" aria-live="polite">
-          {messages.map((message, index) => (
-            <div
-              className={`message ${message.role === "user" ? "user" : "bot"}`}
-              key={message.id || `${message.role}-${index}`}
-            >
-              <small>{message.role === "user" ? "나" : "알바권리 AI"}</small>
-              {message.text}
-            </div>
-          ))}
+          {messages.length ? (
+            messages.map((message, index) => (
+              <div
+                className={`message ${message.role === "user" ? "user" : "bot"}`}
+                key={message.id || `${message.role}-${index}`}
+              >
+                <small>{message.role === "user" ? "나" : "알바권리 AI"}</small>
+                {message.text}
+              </div>
+            ))
+          ) : null}
         </div>
         <p className={`sync-note ${chatSync.status}`}>{chatSync.message}</p>
         {consultationLinks?.length ? (
-          <section className="reference-panel" aria-label="공식 상담 링크">
+          <section className="reference-panel" aria-label="공식 상담 안내">
             <strong>공식 상담 채널</strong>
             <ul className="reference-list">
               {consultationLinks.map((item) => (
@@ -78,7 +61,7 @@ export default function Chat({ messages, chatSync, consultationLinks, onSubmitMe
           <input
             autoComplete="off"
             onChange={(event) => setInput(event.target.value)}
-            placeholder="상황을 입력하세요"
+            placeholder="질문을 입력하세요"
             type="text"
             value={input}
           />
